@@ -55,6 +55,6 @@ def test_export_contains_every_day(leader: FlaskClient) -> None:
     r = leader.get(f"/api/enrollments/{enrollment_id()}/export.xlsx")
     assert r.status_code == 200
     wb = load_workbook(io.BytesIO(r.data))
-    assert wb.sheetnames[:2] == ["Algemene info", "Intake"]
-    assert [f"Dag {i}" for i in range(1, 8)] == wb.sheetnames[2:9]
-    assert "Evolutie" in wb.sheetnames
+    assert wb.sheetnames[:3] == ["Overzicht", "Intake", "Doktersbezoeken"]
+    assert wb.sheetnames[3:10] == [f"Dag {i}" for i in range(1, 8)]
+    assert len(wb["Overzicht"]._charts) == 3

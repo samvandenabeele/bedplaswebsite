@@ -1,6 +1,6 @@
 from datetime import date, time
 
-from app.calculations import day_stats, expected_bladder_capacity
+from app.calculations import camp_summary, day_stats, expected_bladder_capacity
 from app.models import DayLog, Drink, Void, VoidOutcome
 
 
@@ -47,3 +47,17 @@ def test_empty_day() -> None:
     assert stats.nocturnal_urine_ml is None
     assert stats.enough_fluid is False
     assert stats.ebc_ml is None
+
+
+def test_camp_summary_ignores_days_without_entries() -> None:
+    day = make_day()
+    day.night_wet_count = 0
+    days = [(day, day_stats(day, age=9)), (None, day_stats(None, age=9))]
+    summary = camp_summary(days)
+    assert summary.days_recorded == 1
+    assert summary.dry_nights == 1
+    assert summary.nights_recorded == 1
+    assert summary.avg_nocturnal_urine_ml == 350
+    assert summary.max_voided_pct_ebc == 83
+    assert summary.avg_intake_ml == 1550
+    assert summary.days_with_daytime_wetting == 1

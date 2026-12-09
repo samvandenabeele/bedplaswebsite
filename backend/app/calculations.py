@@ -81,3 +81,40 @@ def day_stats(day: DayLog | None, age: int | None) -> DayStats:
         max_voided_pct_ebc=_pct(max_voided, ebc),
         nocturnal_urine_pct_ebc=_pct(nocturnal, ebc),
     )
+
+
+@dataclass(frozen=True)
+class CampSummary:
+    """Totals over the whole camp; only days with entries count."""
+
+    days_recorded: int
+    nights_recorded: int
+    dry_nights: int
+    avg_nocturnal_urine_ml: int | None
+    max_voided_ml: int | None
+    max_voided_pct_ebc: int | None
+    avg_intake_ml: int | None
+    days_with_daytime_wetting: int
+
+
+def _avg(values: list[int]) -> int | None:
+    return round(sum(values) / len(values)) if values else None
+
+
+def camp_summary(days: list[tuple[DayLog | None, DayStats]]) -> CampSummary:
+    recorded = [(log, stats) for log, stats in days if log is not None]
+    night_counts = [log.night_wet_count for log, _ in recorded if log.night_wet_count is not None]
+    nocturnal = [s.nocturnal_urine_ml for _, s in recorded if s.nocturnal_urine_ml is not None]
+    maxima = [s.max_voided_ml for _, s in recorded if s.max_voided_ml is not None]
+    ebc = next((s.ebc_ml for _, s in days), None)
+    max_voided = max(maxima) if maxima else None
+    return CampSummary(
+        days_recorded=len(recorded),
+        nights_recorded=len(night_counts),
+        dry_nights=sum(1 for n in night_counts if n == 0),
+        avg_nocturnal_urine_ml=_avg(nocturnal),
+        max_voided_ml=max_voided,
+        max_voided_pct_ebc=_pct(max_voided, ebc),
+        avg_intake_ml=_avg([s.total_intake_ml for _, s in recorded]),
+        days_with_daytime_wetting=sum(1 for _, s in recorded if s.day_wet_count > 0),
+    )
