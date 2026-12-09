@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/atkinson-hyperlegible-next';
+
+@theme {
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+
+  /* Paper and ink: the clinic chart the monitors used to fill in by hand. */
+  --color-paper: #f4f7f6;
+  --color-ink: #17324d;
+  --color-muted: #5e7180;
+  --color-line: #d3dedc;
+
+  /* Meaningful colour only: output, intake, accidents. */
+  --color-straw: #e3a21a;
+  --color-straw-soft: #fbedc9;
+  --color-straw-ink: #7a5100;
+  --color-lagoon: #127c82;
+  --color-lagoon-soft: #d3ecec;
+  --color-wet: #b83262;
+  --color-wet-soft: #f6dbe4;
+}
+
+@layer base {
+  html {
+    @apply bg-paper text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    @apply outline-ink outline-2 outline-offset-2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+      animation-duration: 0s !important;
+    }
+  }
+}

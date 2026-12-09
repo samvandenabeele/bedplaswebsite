@@ -1,0 +1,9 @@
+{
+  "python.defaultInterpreterPath": "backend/.venv/Scripts/python.exe",
+  "[python]": { "editor.defaultFormatter": "charliermarsh.ruff", "editor.formatOnSave": true },
+  "[typescript][typescriptreact][css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "files.associations": { "*.css": "tailwindcss" }
+}

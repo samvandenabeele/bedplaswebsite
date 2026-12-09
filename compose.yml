@@ -1,0 +1,40 @@
+# Full stack, built from source: docker compose up --build
+# Then create the first admin:
+#   docker compose exec backend flask create-admin
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bedplas
+      POSTGRES_USER: bedplas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bedplas}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bedplas"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://bedplas:${POSTGRES_PASSWORD:-bedplas}@db:5432/bedplas
+      SECRET_KEY: ${SECRET_KEY:-local-docker-only-change-me}
+      # Cookies only over HTTPS. Set to false only when testing over plain http.
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:

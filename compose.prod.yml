@@ -1,0 +1,40 @@
+# Production: uses the images the GitHub workflow pushes to GHCR.
+# Put SECRET_KEY and POSTGRES_PASSWORD in a .env file next to this one, then:
+#   docker compose -f compose.prod.yml up -d
+#   docker compose -f compose.prod.yml exec backend flask create-admin
+# Run it behind an HTTPS reverse proxy (Caddy, Traefik, ...) that forwards to PORT.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bedplas
+      POSTGRES_USER: bedplas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bedplas"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER in .env}/bedplaswebsite-backend:${TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql+psycopg://bedplas:${POSTGRES_PASSWORD}@db:5432/bedplas
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    image: ghcr.io/${GHCR_OWNER}/bedplaswebsite-frontend:${TAG:-latest}
+    ports:
+      - "${PORT:-8080}:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:
